@@ -1,0 +1,198 @@
+classe TiposSimbolos:
+    ADICAO: texto
+    ARROBA: texto
+    BIT_AND: texto
+    BIT_OR: texto
+    BIT_XOR: texto
+    BIT_NOT: texto
+    BOTE: texto
+    CADA: texto
+    CASO: texto
+    CHAVE_DIREITA: texto
+    CHAVE_ESQUERDA: texto
+    CLASSE: texto
+    COLCHETE_DIREITO: texto
+    COLCHETE_ESQUERDO: texto
+    COMENTARIO: texto
+    COMO: texto
+    CONSTRUTOR: texto
+    CONTEM: texto
+    CONTINUA: texto
+    DE: texto
+    DIFERENTE: texto
+    DECREMENTAR: texto
+    DIVISAO: texto
+    DIVISAO_IGUAL: texto
+    DIVISAO_INTEIRA: texto
+    DIVISAO_INTEIRA_IGUAL: texto
+    DOIS_PONTOS: texto
+    E: texto
+    EM: texto
+    ENQUANTO: texto
+    EOF: texto
+    ELVIS: texto
+    ESCOLHA: texto
+    ESCREVA: texto
+    EXPONENCIACAO: texto
+    EXPRESSAO_REGULAR: texto
+    FALHAR: texto
+    IGUAL: texto
+    IGUAL_IGUAL: texto
+    IMPRIMA: texto
+    INCREMENTAR: texto
+    INTERROGACAO: texto
+    FALSO: texto
+    FAZER: texto
+    FINALMENTE: texto
+    FUNCAO: texto
+    FUNÇÃO: texto
+    IDENTIFICADOR: texto
+    IMPORTAR: texto
+    INTERPOLACAO: texto
+    ISTO: texto
+    LEIA: texto
+    MAIOR: texto
+    MAIOR_IGUAL: texto
+    MAIOR_MAIOR: texto
+    MAIS_IGUAL: texto
+    MORSA: texto
+    MENOR: texto
+    MENOS_IGUAL: texto
+    MENOR_IGUAL: texto
+    MENOR_MENOR: texto
+    MODULO: texto
+    MODULO_IGUAL: texto
+    MULTIPLICACAO: texto
+    MULTIPLICACAO_IGUAL: texto
+    NADA: texto
+    NAO: texto
+    NEGACAO: texto
+    NULO: texto
+    NUMERO: texto
+    OU: texto
+    PADRAO: texto
+    PARA: texto
+    PARENTESE_DIREITO: texto
+    PARENTESE_ESQUERDO: texto
+    PEGUE: texto
+    PONTO: texto
+    PONTO_E_VIRGULA: texto
+    QUEBRAR: texto
+    RETORNA: texto
+    RETICENCIAS: texto
+    SETA_ESQUERDA: texto
+    SUBTRACAO: texto
+    SE: texto
+    SENAO: texto
+    SENÃO: texto
+    SETA: texto
+    SUPER: texto
+    SUSTAR: texto
+    TENDO: texto
+    TENTE: texto
+    TEXTO: texto
+    TEXTO_MULTILINHAS: texto
+    TIPO: texto
+    VARIAVEL: texto
+    VERDADEIRO: texto
+    VIRGULA: texto
+
+    construtor():
+        isto.ADICAO = "ADICAO"
+        isto.ARROBA = "ARROBA"
+        isto.BIT_AND = "BIT_AND"
+        isto.BIT_OR = "BIT_OR"
+        isto.BIT_XOR = "BIT_XOR"
+        isto.BIT_NOT = "BIT_NOT"
+        isto.BOTE = "BOTE"
+        isto.CADA = "CADA"
+        isto.CASO = "CASO"
+        isto.CHAVE_DIREITA = "CHAVE_DIREITA"
+        isto.CHAVE_ESQUERDA = "CHAVE_ESQUERDA"
+        isto.CLASSE = "CLASSE"
+        isto.COLCHETE_DIREITO = "COLCHETE_DIREITO"
+        isto.COLCHETE_ESQUERDO = "COLCHETE_ESQUERDO"
+        isto.COMENTARIO = "COMENTARIO"
+        isto.COMO = "COMO"
+        isto.CONSTRUTOR = "CONSTRUTOR"
+        isto.CONTEM = "CONTEM"
+        isto.CONTINUA = "CONTINUA"
+        isto.DE = "DE"
+        isto.DIFERENTE = "DIFERENTE"
+        isto.DECREMENTAR = "DECREMENTAR"
+        isto.DIVISAO = "DIVISAO"
+        isto.DIVISAO_IGUAL = "DIVISAO_IGUAL"
+        isto.DIVISAO_INTEIRA = "DIVISAO_INTEIRA"
+        isto.DIVISAO_INTEIRA_IGUAL = "DIVISAO_INTEIRA_IGUAL"
+        isto.DOIS_PONTOS = "DOIS_PONTOS"
+        isto.E = "E"
+        isto.EM = "EM"
+        isto.ENQUANTO = "ENQUANTO"
+        isto.EOF = "EOF"
+        isto.ELVIS = "ELVIS"
+        isto.ESCOLHA = "ESCOLHA"
+        isto.ESCREVA = "ESCREVA"
+        isto.EXPONENCIACAO = "EXPONENCIACAO"
+        isto.EXPRESSAO_REGULAR = "EXPRESSAO_REGULAR"
+        isto.FALHAR = "FALHAR"
+        isto.IGUAL = "IGUAL"
+        isto.IGUAL_IGUAL = "IGUAL_IGUAL"
+        isto.IMPRIMA = "IMPRIMA"
+        isto.INCREMENTAR = "INCREMENTAR"
+        isto.INTERROGACAO = "INTERROGACAO"
+        isto.FALSO = "FALSO"
+        isto.FAZER = "FAZER"
+        isto.FINALMENTE = "FINALMENTE"
+        isto.FUNCAO = "FUNCAO"
+        isto.FUNÇÃO = "FUNÇÃO"
+        isto.IDENTIFICADOR = "IDENTIFICADOR"
+        isto.IMPORTAR = "IMPORTAR"
+        isto.INTERPOLACAO = "INTERPOLACAO"
+        isto.ISTO = "ISTO"
+        isto.LEIA = "LEIA"
+        isto.MAIOR = "MAIOR"
+        isto.MAIOR_IGUAL = "MAIOR_IGUAL"
+        isto.MAIOR_MAIOR = "MAIOR_MAIOR"
+        isto.MAIS_IGUAL = "MAIS_IGUAL"
+        isto.MORSA = "MORSA"
+        isto.MENOR = "MENOR"
+        isto.MENOS_IGUAL = "MENOS_IGUAL"
+        isto.MENOR_IGUAL = "MENOR_IGUAL"
+        isto.MENOR_MENOR = "MENOR_MENOR"
+        isto.MODULO = "MODULO"
+        isto.MODULO_IGUAL = "MODULO_IGUAL"
+        isto.MULTIPLICACAO = "MULTIPLICACAO"
+        isto.MULTIPLICACAO_IGUAL = "MULTIPLICACAO_IGUAL"
+        isto.NADA = "NADA"
+        isto.NAO = "NAO"
+        isto.NEGACAO = "NEGACAO"
+        isto.NULO = "NULO"
+        isto.NUMERO = "NUMERO"
+        isto.OU = "OU"
+        isto.PADRAO = "PADRAO"
+        isto.PARA = "PARA"
+        isto.PARENTESE_DIREITO = "PARENTESE_DIREITO"
+        isto.PARENTESE_ESQUERDO = "PARENTESE_ESQUERDO"
+        isto.PEGUE = "PEGUE"
+        isto.PONTO = "PONTO"
+        isto.PONTO_E_VIRGULA = "PONTO_E_VIRGULA"
+        isto.QUEBRAR = "QUEBRAR"
+        isto.RETORNA = "RETORNA"
+        isto.RETICENCIAS = "RETICENCIAS"
+        isto.SETA_ESQUERDA = "SETA_ESQUERDA"
+        isto.SUBTRACAO = "SUBTRACAO"
+        isto.SE = "SE"
+        isto.SENAO = "SENAO"
+        isto.SENÃO = "SENÃO"
+        isto.SETA = "SETA"
+        isto.SUPER = "SUPER"
+        isto.SUSTAR = "SUSTAR"
+        isto.TENDO = "TENDO"
+        isto.TENTE = "TENTE"
+        isto.TEXTO = "TEXTO"
+        isto.TEXTO_MULTILINHAS = "TEXTO_MULTILINHAS"
+        isto.TIPO = "TIPO"
+        isto.VARIAVEL = "VARIAVEL"
+        isto.VERDADEIRO = "VERDADEIRO"
+        isto.VIRGULA = "VIRGULA"
+    
