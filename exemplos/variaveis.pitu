@@ -1,0 +1,6 @@
+x = 10
+y = 3
+escreva(x + y)
+escreva(x - y)
+escreva(x * y)
+escreva("resultado: " + texto(x + y))

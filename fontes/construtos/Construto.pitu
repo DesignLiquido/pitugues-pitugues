@@ -1,0 +1,25 @@
+importar Simbolo de "../lexador/Simbolo.pitu"
+
+classe Construto:
+    noh: texto
+    tipoLiteral: texto
+    literalNumero: numero
+    literalTexto: texto
+    literalLogico: logico
+    esquerda: Construto
+    simboloOperador: Simbolo
+    direita: Construto
+    operando: Construto
+    posicaoUnario: texto
+    simbolo: Simbolo
+    entidadeChamada: Construto
+    argumentos: Construto[]
+    expressao: Construto
+    alvoAtribuicao: Construto
+    valorAtribuicao: Construto
+
+    construtor(noh: texto):
+        isto.noh = noh
+
+    funcao paraTexto(): texto:
+        retorna "<construto noh=${isto.noh} />"

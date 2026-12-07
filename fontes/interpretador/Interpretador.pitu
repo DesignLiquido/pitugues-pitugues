@@ -1,0 +1,322 @@
+importar EspacoMemoria de "./EspacoMemoria.pitu"
+importar PilhaEscoposExecucao de "./PilhaEscoposExecucao.pitu"
+importar ValorFuncao de "./ValorFuncao.pitu"
+importar Construto de "../construtos/Construto.pitu"
+importar Declaracao de "../declaracoes/Declaracao.pitu"
+
+classe Interpretador:
+    pilha: PilhaEscoposExecucao
+
+    construtor():
+        isto.pilha = PilhaEscoposExecucao()
+        isto.pilha.empilhar(EspacoMemoria())
+        isto.registrarBuiltins()
+
+    funcao registrarBuiltins():
+        isto.pilha.definirVariavel("escreva", isto.criarValor("nativa", "escreva"))
+        isto.pilha.definirVariavel("concatenar", isto.criarValor("nativa", "concatenar"))
+        isto.pilha.definirVariavel("texto", isto.criarValor("nativa", "texto"))
+        isto.pilha.definirVariavel("numero", isto.criarValor("nativa", "numero"))
+        isto.pilha.definirVariavel("tipo", isto.criarValor("nativa", "tipo"))
+        isto.pilha.definirVariavel("inteiro", isto.criarValor("nativa", "inteiro"))
+        isto.pilha.definirVariavel("leia", isto.criarValor("nativa", "leia"))
+
+    funcao criarValor(tipoValor: texto, valor): dicionario:
+        resultado: dicionario = {}
+        resultado["tipo"] = tipoValor
+        resultado["valor"] = valor
+        retorna resultado
+
+    funcao paraTextoExibicao(valor: dicionario): texto:
+        se valor == nulo ou valor["tipo"] == "nulo":
+            retorna "nulo"
+        se valor["tipo"] == "texto":
+            retorna valor["valor"]
+        se valor["tipo"] == "numero":
+            retorna texto(valor["valor"])
+        se valor["tipo"] == "logico":
+            se valor["valor"]:
+                retorna "verdadeiro"
+            retorna "falso"
+        retorna "?"
+
+    funcao paraNumero(valor: dicionario):
+        se valor["tipo"] == "numero":
+            retorna valor["valor"]
+        se valor["tipo"] == "texto":
+            retorna numero(valor["valor"])
+        retorna 0
+
+    funcao chamarNativo(nome: texto, argumentos):
+        se nome == "escreva":
+            escreva(isto.paraTextoExibicao(argumentos[0]))
+            retorna isto.criarValor("nulo", nulo)
+        se nome == "concatenar":
+            retorna isto.criarValor("texto", isto.paraTextoExibicao(argumentos[0]) + isto.paraTextoExibicao(argumentos[1]))
+        se nome == "texto":
+            retorna isto.criarValor("texto", isto.paraTextoExibicao(argumentos[0]))
+        se nome == "numero":
+            retorna isto.criarValor("numero", isto.paraNumero(argumentos[0]))
+        se nome == "tipo":
+            primeiro: dicionario = argumentos[0]
+            retorna isto.criarValor("texto", primeiro["tipo"])
+        se nome == "inteiro":
+            inteiroValor: inteiro = isto.paraNumero(argumentos[0])
+            numeroInteiro: numero = inteiroValor
+            retorna isto.criarValor("numero", numeroInteiro)
+        se nome == "leia":
+            se argumentos.tamanho() > 0:
+                retorna isto.criarValor("texto", leia(isto.paraTextoExibicao(argumentos[0])))
+            retorna isto.criarValor("texto", leia())
+        falhar("Função nativa não encontrada: " + nome)
+        retorna nulo
+
+    funcao criarControle(tipoControle: texto, valor): dicionario:
+        controle: dicionario = {}
+        controle["_controle"] = tipoControle
+        controle["valor"] = valor
+        retorna controle
+
+    funcao eControleRetorno(valor):
+        se valor == nulo:
+            retorna falso
+        controle: dicionario = valor
+        retorna controle["_controle"] == "retornar"
+
+    funcao eVerdadeiro(valor: dicionario):
+        se valor == nulo ou valor["tipo"] == "nulo":
+            retorna falso
+        se valor["tipo"] == "logico":
+            logicoValor: logico = valor["valor"]
+            retorna logicoValor
+        retorna verdadeiro
+
+    funcao avaliar(no: Construto):
+        se no == nulo:
+            retorna isto.criarValor("nulo", nulo)
+        tipoNo: texto = no.noh
+        se tipoNo == nulo:
+            tipoNo = no.tipo
+
+        se tipoNo == "Literal":
+            tipoLiteral: texto = no.tipoLiteral
+            se tipoLiteral == "numero":
+                retorna isto.criarValor("numero", no.literalNumero)
+            se tipoLiteral == "texto":
+                retorna isto.criarValor("texto", no.literalTexto)
+            se tipoLiteral == "logico":
+                retorna isto.criarValor("logico", no.literalLogico)
+            retorna isto.criarValor("nulo", nulo)
+        se tipoNo == "Agrupamento":
+            retorna isto.avaliar(no.expressao)
+        se tipoNo == "Variavel":
+            retorna isto.pilha.obterValorVariavel(no.simbolo.lexema)
+        se tipoNo == "Unario":
+            retorna isto.avaliarUnario(no)
+        se tipoNo == "Binario":
+            retorna isto.avaliarBinario(no)
+        se tipoNo == "Logico":
+            retorna isto.avaliarLogico(no)
+        se tipoNo == "Chamada":
+            retorna isto.avaliarChamada(no)
+        se tipoNo == "Atribuicao":
+            retorna isto.avaliarAtribuicao(no)
+        retorna isto.criarValor("nulo", nulo)
+
+    funcao avaliarUnario(no: Construto):
+        operando: dicionario = isto.avaliar(no.operando)
+        tipoOperador: texto = no.simboloOperador.tipo
+        se tipoOperador == "NEGACAO":
+            retorna isto.criarValor("logico", nao isto.eVerdadeiro(operando))
+        se tipoOperador == "SUBTRACAO":
+            retorna isto.criarValor("numero", -isto.paraNumero(operando))
+        retorna isto.criarValor("nulo", nulo)
+
+    funcao avaliarBinario(no: Construto):
+        esquerda: dicionario = isto.avaliar(no.esquerda)
+        direita: dicionario = isto.avaliar(no.direita)
+        tipoOperador: texto = no.simboloOperador.tipo
+
+        se esquerda["tipo"] == "texto" ou direita["tipo"] == "texto":
+            se tipoOperador == "ADICAO":
+                retorna isto.criarValor("texto", isto.paraTextoExibicao(esquerda) + isto.paraTextoExibicao(direita))
+
+        a: numero = isto.paraNumero(esquerda)
+        b: numero = isto.paraNumero(direita)
+        se tipoOperador == "ADICAO":
+            retorna isto.criarValor("numero", a + b)
+        se tipoOperador == "SUBTRACAO":
+            retorna isto.criarValor("numero", a - b)
+        se tipoOperador == "MULTIPLICACAO":
+            retorna isto.criarValor("numero", a * b)
+        se tipoOperador == "DIVISAO":
+            retorna isto.criarValor("numero", a / b)
+        se tipoOperador == "DIVISAO_INTEIRA":
+            quociente: inteiro = a / b
+            numeroQuociente: numero = quociente
+            retorna isto.criarValor("numero", numeroQuociente)
+        se tipoOperador == "MODULO":
+            retorna isto.criarValor("numero", a % b)
+        se tipoOperador == "EXPONENCIACAO":
+            retorna isto.criarValor("numero", a ** b)
+        se tipoOperador == "IGUAL_IGUAL":
+            retorna isto.criarValor("logico", esquerda["valor"] == direita["valor"])
+        se tipoOperador == "DIFERENTE":
+            retorna isto.criarValor("logico", esquerda["valor"] != direita["valor"])
+        se tipoOperador == "MAIOR":
+            retorna isto.criarValor("logico", a > b)
+        se tipoOperador == "MAIOR_IGUAL":
+            retorna isto.criarValor("logico", a >= b)
+        se tipoOperador == "MENOR":
+            retorna isto.criarValor("logico", a < b)
+        se tipoOperador == "MENOR_IGUAL":
+            retorna isto.criarValor("logico", a <= b)
+        retorna isto.criarValor("nulo", nulo)
+
+    funcao avaliarLogico(no: Construto):
+        esquerda: dicionario = isto.avaliar(no.esquerda)
+        tipoOperador: texto = no.simboloOperador.tipo
+        se tipoOperador == "E":
+            se nao isto.eVerdadeiro(esquerda):
+                retorna esquerda
+            retorna isto.avaliar(no.direita)
+        se tipoOperador == "OU":
+            se isto.eVerdadeiro(esquerda):
+                retorna esquerda
+            retorna isto.avaliar(no.direita)
+        retorna isto.criarValor("nulo", nulo)
+
+    funcao avaliarChamada(no: Construto):
+        argumentos: dicionario[] = []
+        indice: inteiro = 0
+        enquanto indice < no.argumentos.tamanho():
+            argumentos.adicionar(isto.avaliar(no.argumentos[indice]))
+            indice = indice + 1
+
+        se no.entidadeChamada.noh == "Variavel":
+            nomeChamado: texto = no.entidadeChamada.simbolo.lexema
+            valorEntidade: dicionario = isto.pilha.obterValorVariavel(nomeChamado)
+            se valorEntidade != nulo e valorEntidade["tipo"] == "nativa":
+                nomeNativa: texto = valorEntidade["valor"]
+                retorna isto.chamarNativo(nomeNativa, argumentos)
+            se valorEntidade != nulo e valorEntidade["tipo"] == "funcao":
+                retorna isto.chamarFuncaoUsuario(valorEntidade["valor"], argumentos)
+            falhar("Entidade não é chamável: '" + nomeChamado + "'.")
+        falhar("Entidade não é chamável.")
+        retorna nulo
+
+    funcao avaliarAtribuicao(no: Construto):
+        alvo: Construto = no.alvoAtribuicao
+        valorAtribuicao: dicionario = isto.avaliar(no.valorAtribuicao)
+        se alvo.noh == "Variavel":
+            isto.pilha.atribuirVariavel(alvo.simbolo.lexema, valorAtribuicao)
+            retorna valorAtribuicao
+        falhar("Alvo de atribuição inválido.")
+        retorna nulo
+
+    funcao executar(declaracao: Declaracao):
+        se declaracao == nulo:
+            retorna nulo
+        se declaracao.noh == "ComandoExpressao":
+            retorna isto.avaliar(declaracao.expressaoComando)
+        se declaracao.noh == "ComandoBloco":
+            retorna isto.executarBloco(declaracao.blocoDeclaracoes)
+        se declaracao.noh == "DeclaracaoVariavel":
+            retorna isto.executarDeclaracaoVariavel(declaracao)
+        se declaracao.noh == "DeclaracaoFuncao":
+            retorna isto.executarDeclaracaoFuncao(declaracao)
+        se declaracao.noh == "ComandoSe":
+            retorna isto.executarComandoSe(declaracao)
+        se declaracao.noh == "ComandoEnquanto":
+            retorna isto.executarComandoEnquanto(declaracao)
+        se declaracao.noh == "ComandoRetornar":
+            retorna isto.executarComandoRetornar(declaracao)
+        retorna nulo
+
+    funcao executarBloco(declaracoes: Declaracao[]):
+        se declaracoes == nulo:
+            retorna nulo
+        espaco: EspacoMemoria = EspacoMemoria()
+        isto.pilha.empilhar(espaco)
+
+        resultado = nulo
+        indice: inteiro = 0
+        pararExecucao: logico = falso
+        enquanto indice < declaracoes.tamanho() e nao pararExecucao:
+            resultado = isto.executar(declaracoes[indice])
+            se isto.eControleRetorno(resultado):
+                pararExecucao = verdadeiro
+            indice = indice + 1
+
+        isto.pilha.removerUltimo()
+        retorna resultado
+
+    funcao executarComandoSe(declaracao: Declaracao):
+        se isto.eVerdadeiro(isto.avaliar(declaracao.condicaoSe)):
+            retorna isto.executar(declaracao.ramoEntao)
+        se declaracao.ramoSenao != nulo:
+            retorna isto.executar(declaracao.ramoSenao)
+        retorna nulo
+
+    funcao executarComandoEnquanto(declaracao: Declaracao):
+        resultado = nulo
+        enquanto isto.eVerdadeiro(isto.avaliar(declaracao.condicaoEnquanto)):
+            resultado = isto.executar(declaracao.corpoEnquanto)
+            se isto.eControleRetorno(resultado):
+                retorna resultado
+        retorna resultado
+
+    funcao executarComandoRetornar(declaracao: Declaracao):
+        valor: dicionario = isto.criarValor("nulo", nulo)
+        se declaracao.valorRetornar != nulo:
+            valor = isto.avaliar(declaracao.valorRetornar)
+        retorna isto.criarControle("retornar", valor)
+
+    funcao executarDeclaracaoFuncao(declaracao: Declaracao):
+        nomesParametros: texto[] = []
+        indice: inteiro = 0
+        enquanto indice < declaracao.funcaoParametros.tamanho():
+            nomesParametros.adicionar(declaracao.funcaoParametros[indice].lexema)
+            indice = indice + 1
+
+        dadosFuncao: ValorFuncao = ValorFuncao(nomesParametros, declaracao.funcaoCorpo)
+        valorFuncao: dicionario = isto.criarValor("funcao", dadosFuncao)
+        isto.pilha.definirVariavel(declaracao.funcaoNome.lexema, valorFuncao)
+        retorna nulo
+
+    funcao chamarFuncaoUsuario(dadosFuncao: ValorFuncao, argumentos):
+        escopoChamada: EspacoMemoria = EspacoMemoria()
+        isto.pilha.empilhar(escopoChamada)
+
+        indice: inteiro = 0
+        enquanto indice < dadosFuncao.parametros.tamanho():
+            valorArgumento: dicionario = isto.criarValor("nulo", nulo)
+            se indice < argumentos.tamanho():
+                valorArgumento = argumentos[indice]
+            isto.pilha.definirVariavel(dadosFuncao.parametros[indice], valorArgumento)
+            indice = indice + 1
+
+        resultado = isto.executar(dadosFuncao.corpo)
+        isto.pilha.removerUltimo()
+
+        se isto.eControleRetorno(resultado):
+            controle: dicionario = resultado
+            retorna controle["valor"]
+        retorna isto.criarValor("nulo", nulo)
+
+    funcao executarDeclaracaoVariavel(declaracao: Declaracao):
+        valorVariavel: dicionario = isto.criarValor("nulo", nulo)
+        se declaracao.variavelInicializador != nulo:
+            valorVariavel = isto.avaliar(declaracao.variavelInicializador)
+        isto.pilha.definirVariavel(declaracao.variavelNome.lexema, valorVariavel)
+        retorna nulo
+
+    funcao interpretar(listaDeclaracoes: Declaracao[]):
+        se listaDeclaracoes == nulo:
+            retorna nulo
+        resultado = nulo
+        indice: inteiro = 0
+        enquanto indice < listaDeclaracoes.tamanho():
+            resultado = isto.executar(listaDeclaracoes[indice])
+            indice = indice + 1
+        retorna resultado

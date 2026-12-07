@@ -1,0 +1,12 @@
+importar Lexador de "../lexador/Lexador.pitu"
+importar AvaliadorSintatico de "../avaliador-sintatico/AvaliadorSintatico.pitu"
+
+funcao executarValidador(codigoFonte: texto):
+    lexador: Lexador = Lexador()
+    retornoLexador = lexador.mapear(codigoFonte, 0)
+    avaliador: AvaliadorSintatico = AvaliadorSintatico()
+    retornoAvaliador = avaliador.analisar(retornoLexador.simbolos)
+    retorna {
+        "errosLexador": retornoLexador.erros.tamanho(),
+        "errosAvaliador": retornoAvaliador.erros.tamanho()
+    }

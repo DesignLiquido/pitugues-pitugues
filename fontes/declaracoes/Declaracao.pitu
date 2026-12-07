@@ -1,0 +1,28 @@
+importar Construto de "../construtos/Construto.pitu"
+importar Simbolo de "../lexador/Simbolo.pitu"
+
+classe Declaracao:
+    noh: texto
+    linha: inteiro
+    hashArquivo: inteiro
+    expressaoComando: Construto
+    blocoDeclaracoes: Declaracao[]
+    variavelNome: Simbolo
+    variavelInicializador: Construto
+    condicaoSe: Construto
+    ramoEntao: Declaracao
+    ramoSenao: Declaracao
+    condicaoEnquanto: Construto
+    corpoEnquanto: Declaracao
+    valorRetornar: Construto
+    funcaoNome: Simbolo
+    funcaoParametros: Simbolo[]
+    funcaoCorpo: Declaracao
+
+    construtor(noh: texto):
+        isto.noh = noh
+        isto.linha = 0
+        isto.hashArquivo = 0
+
+    funcao paraTexto(): texto:
+        retorna "Declaracao(" + isto.noh + ")"

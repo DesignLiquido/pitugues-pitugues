@@ -1,0 +1,20 @@
+importar Lexador de "./lexador/Lexador.pitu"
+importar AvaliadorSintatico de "./avaliador-sintatico/AvaliadorSintatico.pitu"
+importar Interpretador de "./interpretador/Interpretador.pitu"
+
+importar arquivos como arq
+importar argumentos como args
+
+caminho_arquivo_fonte = args.argumentos(0)
+se caminho_arquivo_fonte == "" :
+    caminho_arquivo_fonte = "exemplos/ola-mundo.pitu"
+
+arquivoFonte: texto = arq.abrir(caminho_arquivo_fonte)
+codigoFonte: texto = arq.paraTexto(arquivoFonte)
+
+lexador: Lexador = Lexador()
+retornoLexador: RetornoLexador = lexador.mapear(codigoFonte, 0)
+avaliadorSintatico: AvaliadorSintatico = AvaliadorSintatico()
+retornoAvaliadorSintatico = avaliadorSintatico.analisar(retornoLexador.simbolos)
+interpretador: Interpretador = Interpretador()
+interpretador.interpretar(retornoAvaliadorSintatico.declaracoes)

@@ -1,0 +1,9 @@
+importar Declaracao de "../declaracoes/Declaracao.pitu"
+
+classe ValorFuncao:
+    parametros: texto[]
+    corpo: Declaracao
+
+    construtor(parametros: texto[], corpo: Declaracao):
+        isto.parametros = parametros
+        isto.corpo = corpo
