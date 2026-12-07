@@ -1,0 +1,3 @@
+compilacao.arquivoSaida=deldel
+compilacao.pontoEntrada=fontes/execucao.pitu
+compilacao.emitirDebug=verdadeiro

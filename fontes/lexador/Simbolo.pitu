@@ -4,19 +4,23 @@
  
 classe Simbolo:
     lexema: texto
+    tipo: texto
     _tipo: texto
     linha: inteiro
     hashArquivo: numero
+    coluna: inteiro
 
-    construtor(lexema: texto, _tipo: texto, linha: inteiro, hashArquivo):
+    construtor(lexema: texto, tipo: texto, linha: inteiro, hashArquivo, coluna: inteiro):
         isto.lexema = lexema
-        isto._tipo = _tipo
+        isto.tipo = tipo
+        isto._tipo = tipo
         isto.linha = linha
         isto.hashArquivo = hashArquivo
+        isto.coluna = coluna
     
 
     funcao paraTexto(): texto :
-        tipoResolvido: texto = isto._tipo
+        tipoResolvido: texto = isto.tipo
         retorna "<simbolo lexema=${isto.lexema} tipo=${tipoResolvido} />"
     
 

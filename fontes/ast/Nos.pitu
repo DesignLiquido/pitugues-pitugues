@@ -1,0 +1,17 @@
+funcao literal(valor):
+    retorna {"tipo": "Literal", "valor": valor}
+
+funcao variavel(nome):
+    retorna {"tipo": "Variavel", "nome": nome}
+
+funcao atribuicao(nome, valor):
+    retorna {"tipo": "Atribuicao", "nome": nome, "valor": valor}
+
+funcao binario(esquerda, operador, direita):
+    retorna {"tipo": "Binario", "esquerda": esquerda, "operador": operador, "direita": direita}
+
+funcao unario(operador, direita):
+    retorna {"tipo": "Unario", "operador": operador, "direita": direita}
+
+funcao chamada(alvo, argumentos):
+    retorna {"tipo": "Chamada", "alvo": alvo, "argumentos": argumentos}

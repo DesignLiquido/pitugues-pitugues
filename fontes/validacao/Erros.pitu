@@ -1,0 +1,2 @@
+funcao formatarErro(erro):
+    retorna "[" + erro.codigo + "] " + erro.posicao.arquivo + ":" + texto(erro.posicao.linha) + ":" + texto(erro.posicao.coluna) + " " + erro.mensagem

@@ -1,0 +1,17 @@
+node_modules/
+dist/
+coverage/
+
+*.exe
+*.ll
+*.log
+*.o
+*.ilk
+*.pdb
+
+.env
+.vscode/*.code-workspace
+
+# Claude
+.claude/
+CLAUDE.md

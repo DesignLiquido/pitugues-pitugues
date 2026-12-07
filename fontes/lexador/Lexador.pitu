@@ -1,8 +1,8 @@
-importar Simbolo de "./simbolo.pitu"
-importar ErroLexador de "./erro-lexador.pitu"
-importar RetornoLexador de "./retorno-lexador.pitu"
-importar TiposSimbolos de "./tipos-simbolos.pitu"
-importar PalavrasReservadas de "./palavras-reservadas.pitu"
+importar Simbolo de "./Simbolo.pitu"
+importar ErroLexador de "./ErroLexador.pitu"
+importar RetornoLexador de "./RetornoLexador.pitu"
+importar TiposSimbolos de "./TiposSimbolos.pitu"
+importar PalavrasReservadas de "./PalavrasReservadas.pitu"
 
 # O Lexador transforma o código em uma coleção de símbolos da linguagem.
 # Cada símbolo representa um tipo, um lexema e a linha em que foi declarado.
@@ -16,6 +16,8 @@ classe Lexador:
     hashArquivo: inteiro
     tipos: TiposSimbolos
     palavrasReservadas: PalavrasReservadas
+    coluna: inteiro
+    inicioColuna: inteiro
 
     construtor():
         isto.tipos = TiposSimbolos()
@@ -27,6 +29,8 @@ classe Lexador:
         isto.linha = 0
         isto.codigo = ""
         isto.hashArquivo = -1
+        isto.coluna = 0
+        isto.inicioColuna = 0
 
     funcao eDigito(caractere: texto):
         retorna caractere >= "0" e caractere <= "9"
@@ -69,6 +73,9 @@ classe Lexador:
     funcao avancar():
         se nao isto.eFinalDoCodigo() e isto.codigo[isto.atual] == "\n":
             isto.linha = isto.linha + 1
+            isto.coluna = 0
+        senao se nao isto.eFinalDoCodigo():
+            isto.coluna = isto.coluna + 1
         isto.atual = isto.atual + 1
 
     funcao adicionarSimbolo(tipoSimbolo: texto, lexema: texto):
@@ -76,7 +83,7 @@ classe Lexador:
         lexemaFinal: texto = lexema
         se lexema == "":
             lexemaFinal = trecho
-        novoSimbolo: Simbolo = Simbolo(lexemaFinal, tipoSimbolo, isto.linha + 1, isto.hashArquivo)
+        novoSimbolo: Simbolo = Simbolo(lexemaFinal, tipoSimbolo, isto.linha + 1, isto.hashArquivo, isto.inicioColuna)
         isto.simbolos.adicionar(novoSimbolo)
 
     funcao comentarioUmaLinha():
@@ -208,40 +215,31 @@ classe Lexador:
                 isto.adicionarSimbolo(isto.tipos.ARROBA, "@")
                 isto.avancar()
             caso "[":
-                isto.adicionarSimbolo(isto.tipos.COLCHETE_ESQUERDO, "[")
+                isto.adicionarSimbolo(isto.tipos.colcheteEsquerdo, "[")
                 isto.avancar()
             caso "]":
-                isto.adicionarSimbolo(isto.tipos.COLCHETE_DIREITO, "]")
+                isto.adicionarSimbolo(isto.tipos.colcheteDireito, "]")
                 isto.avancar()
             caso "(":
-                isto.adicionarSimbolo(isto.tipos.PARENTESE_ESQUERDO, "(")
+                isto.adicionarSimbolo(isto.tipos.parenteseEsquerdo, "(")
                 isto.avancar()
             caso ")":
-                isto.adicionarSimbolo(isto.tipos.PARENTESE_DIREITO, ")")
-                isto.avancar()
-            caso "{":
-                isto.adicionarSimbolo(isto.tipos.CHAVE_ESQUERDA, "{")
-                isto.avancar()
-            caso "}":
-                isto.adicionarSimbolo(isto.tipos.CHAVE_DIREITA, "}")
+                isto.adicionarSimbolo(isto.tipos.parenteseDireito, ")")
                 isto.avancar()
             caso ",":
                 isto.adicionarSimbolo(isto.tipos.VIRGULA, ",")
                 isto.avancar()
             caso ":":
-                isto.adicionarSimbolo(isto.tipos.DOIS_PONTOS, ":")
-                isto.avancar()
-            caso ";":
-                isto.adicionarSimbolo(isto.tipos.PONTO_E_VIRGULA, ";")
+                isto.adicionarSimbolo(isto.tipos.doisPontos, ":")
                 isto.avancar()
             caso "~":
-                isto.adicionarSimbolo(isto.tipos.BIT_NOT, "~")
+                isto.adicionarSimbolo(isto.tipos.bitNot, "~")
                 isto.avancar()
             caso "&":
-                isto.adicionarSimbolo(isto.tipos.BIT_AND, "&")
+                isto.adicionarSimbolo(isto.tipos.bitAnd, "&")
                 isto.avancar()
             caso "^":
-                isto.adicionarSimbolo(isto.tipos.BIT_XOR, "^")
+                isto.adicionarSimbolo(isto.tipos.bitXor, "^")
                 isto.avancar()
             caso ".":
                 isto.inicioSimbolo = isto.atual
@@ -262,7 +260,7 @@ classe Lexador:
                 isto.avancar()
                 se isto.simboloAtual() == "=":
                     isto.avancar()
-                    isto.adicionarSimbolo(isto.tipos.MENOS_IGUAL, "-=")
+                    isto.adicionarSimbolo(isto.tipos.menosIgual, "-=")
                 senao se isto.simboloAtual() == "-":
                     isto.avancar()
                     isto.adicionarSimbolo(isto.tipos.DECREMENTAR, "--")
@@ -273,7 +271,7 @@ classe Lexador:
                 isto.avancar()
                 se isto.simboloAtual() == "=":
                     isto.avancar()
-                    isto.adicionarSimbolo(isto.tipos.MAIS_IGUAL, "+=")
+                    isto.adicionarSimbolo(isto.tipos.maisIgual, "+=")
                 senao se isto.simboloAtual() == "+":
                     isto.avancar()
                     isto.adicionarSimbolo(isto.tipos.INCREMENTAR, "++")
@@ -284,7 +282,7 @@ classe Lexador:
                 isto.avancar()
                 se isto.simboloAtual() == "=":
                     isto.avancar()
-                    isto.adicionarSimbolo(isto.tipos.MODULO_IGUAL, "%=")
+                    isto.adicionarSimbolo(isto.tipos.moduloIgual, "%=")
                 senao:
                     isto.adicionarSimbolo(isto.tipos.MODULO, "")
             caso "*": 
@@ -295,7 +293,7 @@ classe Lexador:
                     isto.adicionarSimbolo(isto.tipos.EXPONENCIACAO, "**")
                 senao se isto.simboloAtual() == "=":
                     isto.avancar()
-                    isto.adicionarSimbolo(isto.tipos.MULTIPLICACAO_IGUAL, "*=")
+                    isto.adicionarSimbolo(isto.tipos.multiplicacaoIgual, "*=")
                 senao:
                     isto.adicionarSimbolo(isto.tipos.MULTIPLICACAO, "")
             caso "!":
@@ -309,37 +307,37 @@ classe Lexador:
                 isto.avancar()
                 se isto.simboloAtual() == "=":
                     isto.avancar()
-                    isto.adicionarSimbolo(isto.tipos.IGUAL_IGUAL, "==")
+                    isto.adicionarSimbolo(isto.tipos.igualIgual, "==")
                 senao:
                     isto.adicionarSimbolo(isto.tipos.IGUAL, "")
             caso "|":
                 isto.avancar()
                 se isto.simboloAtual() == "|":
                     isto.avancar()
-                    isto.adicionarSimbolo(isto.tipos.EXPRESSAO_REGULAR, "||")
+                    isto.adicionarSimbolo(isto.tipos.expressaoRegular, "||")
                 senao:
-                    isto.adicionarSimbolo(isto.tipos.BIT_OR, "")
+                    isto.adicionarSimbolo(isto.tipos.bitOr, "")
             caso "<":
                 isto.avancar()
                 se isto.simboloAtual() == "=":
                     isto.avancar()
-                    isto.adicionarSimbolo(isto.tipos.MENOR_IGUAL, "<=")
+                    isto.adicionarSimbolo(isto.tipos.menorIgual, "<=")
                 senao se isto.simboloAtual() == "<":
                     isto.avancar()
-                    isto.adicionarSimbolo(isto.tipos.MENOR_MENOR, "<<")
+                    isto.adicionarSimbolo(isto.tipos.menorMenor, "<<")
                 senao se isto.simboloAtual() == "-":
                     isto.avancar()
-                    isto.adicionarSimbolo(isto.tipos.SETA_ESQUERDA, "<-")
+                    isto.adicionarSimbolo(isto.tipos.setaEsquerda, "<-")
                 senao:
                     isto.adicionarSimbolo(isto.tipos.MENOR, "")
             caso ">":
                 isto.avancar()
                 se isto.simboloAtual() == "=":
                     isto.avancar()
-                    isto.adicionarSimbolo(isto.tipos.MAIOR_IGUAL, ">=")
+                    isto.adicionarSimbolo(isto.tipos.maiorIgual, ">=")
                 senao se isto.simboloAtual() == ">":
                     isto.avancar()
-                    isto.adicionarSimbolo(isto.tipos.MAIOR_MAIOR, ">>")
+                    isto.adicionarSimbolo(isto.tipos.maiorMaior, ">>")
                 senao:
                     isto.adicionarSimbolo(isto.tipos.MAIOR, "")
             caso "/":
@@ -352,7 +350,7 @@ classe Lexador:
                     isto.comentarioMultilinha()
                 senao se isto.simboloAtual() == "=":
                     isto.avancar()
-                    isto.adicionarSimbolo(isto.tipos.DIVISAO_IGUAL, "/=")
+                    isto.adicionarSimbolo(isto.tipos.divisaoIgual, "/=")
                 senao:
                     isto.adicionarSimbolo(isto.tipos.DIVISAO, "")
             caso "\\":
@@ -360,9 +358,9 @@ classe Lexador:
                 isto.avancar()
                 se isto.simboloAtual() == "=":
                     isto.avancar()
-                    isto.adicionarSimbolo(isto.tipos.DIVISAO_INTEIRA_IGUAL, "\\=")
+                    isto.adicionarSimbolo(isto.tipos.divisaoInteiraIgual, "\\=")
                 senao:
-                    isto.adicionarSimbolo(isto.tipos.DIVISAO_INTEIRA, "")
+                    isto.adicionarSimbolo(isto.tipos.divisaoInteira, "")
             caso "?":
                 isto.avancar()
                 se isto.simboloAtual() == ":":
@@ -375,6 +373,7 @@ classe Lexador:
             caso "\r":
                 isto.avancar()
             caso "\t":
+                isto.coluna = isto.coluna + 3
                 isto.avancar()
             caso "\n":
                 isto.avancar()
@@ -402,9 +401,13 @@ classe Lexador:
         isto.linha = 0
         isto.codigo = codigoFonte
         isto.hashArquivo = hashArquivo
+        isto.coluna = 0
 
         enquanto nao isto.eFinalDoCodigo():
             isto.inicioSimbolo = isto.atual
+            isto.inicioColuna = isto.coluna
             isto.analisarToken()
+
+        isto.adicionarSimbolo(isto.tipos.EOF, "")
 
         retorna RetornoLexador(isto.simbolos, isto.erros)

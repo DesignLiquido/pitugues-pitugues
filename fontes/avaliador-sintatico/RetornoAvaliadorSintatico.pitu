@@ -1,0 +1,21 @@
+importar Declaracao de "../declaracoes/Declaracao.pitu"
+
+classe RetornoAvaliadorSintatico:
+    declaracoes: Declaracao[]
+    erros: texto[]
+
+    construtor():
+        isto.declaracoes = []
+        isto.erros = []
+
+    funcao paraTexto(): texto:
+        resultado: texto = "RetornoAvaliadorSintatico {\n"
+        resultado = resultado + "  declaracoes: [\n"
+        para cada declaracao em isto.declaracoes:
+            resultado = resultado + "    " + declaracao.paraTexto() + ",\n"
+        resultado = resultado + "  ],\n"
+        resultado = resultado + "  erros: [\n"
+        para cada erro em isto.erros:
+            resultado = resultado + "    \"" + erro + "\",\n"
+        resultado = resultado + "  ]\n}"
+        retorna resultado

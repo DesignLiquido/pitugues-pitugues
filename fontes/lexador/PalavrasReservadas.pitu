@@ -1,4 +1,4 @@
-importar TiposSimbolos de ./Tipos-simbolos.pitu
+importar TiposSimbolos de ./TiposSimbolos.pitu
 classe PalavrasReservadas:
 
 

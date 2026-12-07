@@ -1,0 +1,425 @@
+importar Simbolo de "../lexador/Simbolo.pitu"
+importar TiposSimbolos de "../lexador/TiposSimbolos.pitu"
+importar ErroAvaliadorSintatico de "./ErroAvaliadorSintatico.pitu"
+importar RetornoAvaliadorSintatico de "./RetornoAvaliadorSintatico.pitu"
+importar Construto de "../construtos/Construto.pitu"
+importar Declaracao de "../declaracoes/Declaracao.pitu"
+importar NoSintatico de "./NoSintatico.pitu"
+
+classe AvaliadorSintatico:
+    simbolos: Simbolo[]
+    erros: ErroAvaliadorSintatico[]
+    atual: inteiro
+    tipos: TiposSimbolos
+
+    construtor():
+        isto.simbolos = []
+        isto.erros = []
+        isto.atual = 0
+        isto.tipos = TiposSimbolos()
+
+    funcao terminou():
+        retorna isto.atual >= isto.simbolos.tamanho() ou isto.simbolos[isto.atual].tipo == isto.tipos.EOF
+
+        
+    funcao simboloAtual(): Simbolo:
+        se isto.atual >= isto.simbolos.tamanho():
+            retorna Simbolo("", isto.tipos.EOF, 1, -1, 0)
+        retorna isto.simbolos[isto.atual]
+
+    funcao simboloAnterior(): Simbolo:
+        se isto.atual <= 0:
+            retorna isto.simboloAtual()
+        retorna isto.simbolos[isto.atual - 1]
+
+    funcao avancarEDevolverAnterior(): Simbolo:
+        se nao isto.terminou():
+            isto.atual = isto.atual + 1
+        retorna isto.simboloAnterior()
+
+    funcao verificarTipoSimboloAtual(tipoEsperado: texto):
+        se isto.terminou():
+            retorna falso
+        retorna isto.simboloAtual().tipo == tipoEsperado
+
+    funcao verificarSeSimboloAtualEIgualA(tipoEsperado: texto):
+        se isto.verificarTipoSimboloAtual(tipoEsperado):
+            isto.avancarEDevolverAnterior()
+            retorna verdadeiro
+        retorna falso
+
+    funcao verificarSeSimboloAtualCorresponde(tiposEsperados: texto[]):
+        indice: inteiro = 0
+        enquanto indice < tiposEsperados.tamanho():
+            se isto.verificarSeSimboloAtualEIgualA(tiposEsperados[indice]):
+                retorna verdadeiro
+            indice = indice + 1
+        retorna falso
+
+    funcao erro(simbolo: Simbolo, mensagem: texto):
+        excecao: ErroAvaliadorSintatico = ErroAvaliadorSintatico(simbolo, mensagem)
+        isto.erros.adicionar(excecao)
+        retorna excecao
+
+    funcao consumir(tipoEsperado: texto, mensagemDeErro: texto): Simbolo:
+        se isto.verificarTipoSimboloAtual(tipoEsperado):
+            retorna isto.avancarEDevolverAnterior()
+        isto.erro(isto.simboloAtual(), mensagemDeErro)
+        retorna isto.simboloAtual()
+
+    funcao analisarPrimario(): NoSintatico:
+        se isto.verificarSeSimboloAtualEIgualA(isto.tipos.FALSO):
+            noFalso: NoSintatico = NoSintatico("Literal")
+            noFalso.tipoLiteral = "logico"
+            noFalso.literalLogico = falso
+            retorna noFalso
+
+        se isto.verificarSeSimboloAtualEIgualA(isto.tipos.VERDADEIRO):
+            noVerdadeiro: NoSintatico = NoSintatico("Literal")
+            noVerdadeiro.tipoLiteral = "logico"
+            noVerdadeiro.literalLogico = verdadeiro
+            retorna noVerdadeiro
+
+        se isto.verificarSeSimboloAtualEIgualA(isto.tipos.NULO):
+            noNulo: NoSintatico = NoSintatico("Literal")
+            noNulo.tipoLiteral = "nulo"
+            retorna noNulo
+
+        se isto.verificarSeSimboloAtualCorresponde([isto.tipos.NUMERO, isto.tipos.TEXTO]):
+            simboloLiteral: Simbolo = isto.simboloAnterior()
+            noLiteral: NoSintatico = NoSintatico("Literal")
+            se simboloLiteral.tipo == isto.tipos.NUMERO:
+                noLiteral.tipoLiteral = "numero"
+                noLiteral.literalNumero = numero(simboloLiteral.lexema)
+            senao:
+                noLiteral.tipoLiteral = "texto"
+                noLiteral.literalTexto = simboloLiteral.lexema
+            retorna noLiteral
+
+        se isto.verificarSeSimboloAtualCorresponde([isto.tipos.IDENTIFICADOR, isto.tipos.ESCREVA, isto.tipos.TIPO, isto.tipos.LEIA]):
+            noVariavel: NoSintatico = NoSintatico("Variavel")
+            noVariavel.simbolo = isto.simboloAnterior()
+            retorna noVariavel
+
+        se isto.verificarSeSimboloAtualEIgualA(isto.tipos.parenteseEsquerdo):
+            expressao: NoSintatico = isto.analisarExpressao()
+            se expressao == nulo:
+                retorna nulo
+            isto.consumir(isto.tipos.parenteseDireito, "Esperado ')' após expressão.")
+            noAgrupamento: NoSintatico = NoSintatico("Agrupamento")
+            noAgrupamento.expressao = expressao
+            retorna noAgrupamento
+
+        isto.erro(isto.simboloAtual(), "Esperada expressão.")
+        retorna nulo
+
+    funcao analisarChamada(): NoSintatico:
+        expressao: NoSintatico = isto.analisarPrimario()
+        se expressao == nulo:
+            retorna nulo
+
+        continuarChamando: lógico = verdadeiro
+        enquanto continuarChamando:
+            se isto.verificarSeSimboloAtualEIgualA(isto.tipos.parenteseEsquerdo):
+                argumentos: NoSintatico[] = []
+                se nao isto.verificarTipoSimboloAtual(isto.tipos.parenteseDireito):
+                    lerMaisArgumentos: lógico = verdadeiro
+                    enquanto lerMaisArgumentos:
+                        argumento: NoSintatico = isto.analisarExpressao()
+                        se argumento == nulo:
+                            retorna nulo
+                        argumentos.adicionar(argumento)
+                        lerMaisArgumentos = isto.verificarSeSimboloAtualEIgualA(isto.tipos.VIRGULA)
+
+                isto.consumir(isto.tipos.parenteseDireito, "Esperado ')' após argumentos.")
+                noChamada: NoSintatico = NoSintatico("Chamada")
+                noChamada.entidadeChamada = expressao
+                noChamada.argumentos = argumentos
+                expressao = noChamada
+            senao:
+                continuarChamando = falso
+        retorna expressao
+
+    funcao analisarUnario(): NoSintatico:
+        se isto.verificarSeSimboloAtualCorresponde([isto.tipos.NEGACAO, isto.tipos.NAO, isto.tipos.SUBTRACAO]):
+            operadorAtual: Simbolo = isto.simboloAnterior()
+            direita: NoSintatico = isto.analisarUnario()
+            se direita == nulo:
+                retorna nulo
+            noUnario: NoSintatico = NoSintatico("Unario")
+            noUnario.simboloOperador = operadorAtual
+            noUnario.operando = direita
+            noUnario.posicaoUnario = "ANTES"
+            retorna noUnario
+        retorna isto.analisarChamada()
+
+    funcao analisarExponenciacao(): NoSintatico:
+        expressao: NoSintatico = isto.analisarUnario()
+        se expressao == nulo:
+            retorna nulo
+        enquanto isto.verificarSeSimboloAtualEIgualA(isto.tipos.EXPONENCIACAO):
+            operadorAtual: Simbolo = isto.simboloAnterior()
+            direita: NoSintatico = isto.analisarExponenciacao()
+            se direita == nulo:
+                retorna nulo
+            noBinario: NoSintatico = NoSintatico("Binario")
+            noBinario.esquerda = expressao
+            noBinario.simboloOperador = operadorAtual
+            noBinario.direita = direita
+            expressao = noBinario
+        retorna expressao
+
+    funcao analisarFator(): NoSintatico:
+        expressao: NoSintatico = isto.analisarExponenciacao()
+        se expressao == nulo:
+            retorna nulo
+        enquanto isto.verificarSeSimboloAtualCorresponde([isto.tipos.MULTIPLICACAO, isto.tipos.DIVISAO, isto.tipos.divisaoInteira, isto.tipos.MODULO]):
+            operadorAtual: Simbolo = isto.simboloAnterior()
+            direita: NoSintatico = isto.analisarExponenciacao()
+            se direita == nulo:
+                retorna nulo
+            noBinario: NoSintatico = NoSintatico("Binario")
+            noBinario.esquerda = expressao
+            noBinario.simboloOperador = operadorAtual
+            noBinario.direita = direita
+            expressao = noBinario
+        retorna expressao
+
+    funcao analisarTermo(): NoSintatico:
+        expressao: NoSintatico = isto.analisarFator()
+        se expressao == nulo:
+            retorna nulo
+        enquanto isto.verificarSeSimboloAtualCorresponde([isto.tipos.ADICAO, isto.tipos.SUBTRACAO]):
+            operadorAtual: Simbolo = isto.simboloAnterior()
+            direita: NoSintatico = isto.analisarFator()
+            se direita == nulo:
+                retorna nulo
+            noBinario: NoSintatico = NoSintatico("Binario")
+            noBinario.esquerda = expressao
+            noBinario.simboloOperador = operadorAtual
+            noBinario.direita = direita
+            expressao = noBinario
+        retorna expressao
+
+    funcao analisarComparacao(): NoSintatico:
+        expressao: NoSintatico = isto.analisarTermo()
+        se expressao == nulo:
+            retorna nulo
+        enquanto isto.verificarSeSimboloAtualCorresponde([isto.tipos.MAIOR, isto.tipos.maiorIgual, isto.tipos.MENOR, isto.tipos.menorIgual]):
+            operadorAtual: Simbolo = isto.simboloAnterior()
+            direita: NoSintatico = isto.analisarTermo()
+            se direita == nulo:
+                retorna nulo
+            noBinario: NoSintatico = NoSintatico("Binario")
+            noBinario.esquerda = expressao
+            noBinario.simboloOperador = operadorAtual
+            noBinario.direita = direita
+            expressao = noBinario
+        retorna expressao
+
+    funcao analisarIgualdade(): NoSintatico:
+        expressao: NoSintatico = isto.analisarComparacao()
+        se expressao == nulo:
+            retorna nulo
+        enquanto isto.verificarSeSimboloAtualCorresponde([isto.tipos.DIFERENTE, isto.tipos.igualIgual]):
+            operadorAtual: Simbolo = isto.simboloAnterior()
+            direita: NoSintatico = isto.analisarComparacao()
+            se direita == nulo:
+                retorna nulo
+            noBinario: NoSintatico = NoSintatico("Binario")
+            noBinario.esquerda = expressao
+            noBinario.simboloOperador = operadorAtual
+            noBinario.direita = direita
+            expressao = noBinario
+        retorna expressao
+
+    funcao analisarELogico(): NoSintatico:
+        expressao: NoSintatico = isto.analisarIgualdade()
+        se expressao == nulo:
+            retorna nulo
+        enquanto isto.verificarSeSimboloAtualEIgualA(isto.tipos.E):
+            operadorAtual: Simbolo = isto.simboloAnterior()
+            direita: NoSintatico = isto.analisarIgualdade()
+            se direita == nulo:
+                retorna nulo
+            noLogico: NoSintatico = NoSintatico("Logico")
+            noLogico.esquerda = expressao
+            noLogico.simboloOperador = operadorAtual
+            noLogico.direita = direita
+            expressao = noLogico
+        retorna expressao
+
+    funcao analisarOuLogico(): NoSintatico:
+        expressao: NoSintatico = isto.analisarELogico()
+        se expressao == nulo:
+            retorna nulo
+        enquanto isto.verificarSeSimboloAtualEIgualA(isto.tipos.OU):
+            operadorAtual: Simbolo = isto.simboloAnterior()
+            direita: NoSintatico = isto.analisarELogico()
+            se direita == nulo:
+                retorna nulo
+            noLogico: NoSintatico = NoSintatico("Logico")
+            noLogico.esquerda = expressao
+            noLogico.simboloOperador = operadorAtual
+            noLogico.direita = direita
+            expressao = noLogico
+        retorna expressao
+
+    funcao analisarAtribuicao(): NoSintatico:
+        expressao: NoSintatico = isto.analisarOuLogico()
+        se expressao == nulo:
+            retorna nulo
+        se isto.verificarSeSimboloAtualEIgualA(isto.tipos.IGUAL):
+            valor: NoSintatico = isto.analisarAtribuicao()
+            se valor == nulo:
+                retorna nulo
+            noAtribuicao: NoSintatico = NoSintatico("Atribuicao")
+            noAtribuicao.alvoAtribuicao = expressao
+            noAtribuicao.valorAtribuicao = valor
+            retorna noAtribuicao
+        retorna expressao
+
+    funcao analisarExpressao(): NoSintatico:
+        retorna isto.analisarAtribuicao()
+
+    funcao analisarComandoExpressao(): NoSintatico:
+        expressao: NoSintatico = isto.analisarExpressao()
+        se expressao == nulo:
+            retorna nulo
+        noComando: NoSintatico = NoSintatico("ComandoExpressao")
+        noComando.expressaoComando = expressao
+        retorna noComando
+
+    funcao analisarBloco(): NoSintatico:
+        declaracoes: NoSintatico[] = []
+        se isto.terminou():
+            retorna nulo
+        colunaBloco: inteiro = isto.simboloAtual().coluna
+        linhaAnterior: inteiro = isto.simboloAtual().linha
+        continuarBloco: lógico = verdadeiro
+        enquanto continuarBloco e nao isto.terminou():
+            simboloAtual: Simbolo = isto.simboloAtual()
+            se simboloAtual.coluna < colunaBloco:
+                continuarBloco = falso
+            se simboloAtual.linha == linhaAnterior e declaracoes.tamanho() > 0:
+                continuarBloco = falso
+            se continuarBloco:
+                declaracao: NoSintatico = isto.analisarDeclaracao()
+                se declaracao == nulo:
+                    retorna nulo
+                declaracoes.adicionar(declaracao)
+                se nao isto.terminou():
+                    linhaAnterior = isto.simboloAtual().linha
+        noBloco: NoSintatico = NoSintatico("ComandoBloco")
+        noBloco.blocoDeclaracoes = declaracoes
+        retorna noBloco
+
+    funcao analisarDeclaracaoVariavel(): NoSintatico:
+        nome: Simbolo = isto.consumir(isto.tipos.IDENTIFICADOR, "Esperado nome da variável.")
+        inicializador: NoSintatico = nulo
+        se isto.verificarSeSimboloAtualEIgualA(isto.tipos.IGUAL):
+            inicializador = isto.analisarExpressao()
+            se inicializador == nulo:
+                retorna nulo
+        noDeclaracaoVariavel: NoSintatico = NoSintatico("DeclaracaoVariavel")
+        noDeclaracaoVariavel.variavelNome = nome
+        noDeclaracaoVariavel.variavelInicializador = inicializador
+        retorna noDeclaracaoVariavel
+
+    funcao analisarComandoSe(): NoSintatico:
+        condicao: NoSintatico = isto.analisarExpressao()
+        se condicao == nulo:
+            retorna nulo
+        isto.consumir(isto.tipos.doisPontos, "Esperado ':' após condição de 'se'.")
+        ramoEntao: NoSintatico = isto.analisarBloco()
+        se ramoEntao == nulo:
+            retorna nulo
+        ramoSenao: NoSintatico = nulo
+        se isto.verificarSeSimboloAtualEIgualA(isto.tipos.SENAO):
+            isto.consumir(isto.tipos.doisPontos, "Esperado ':' após 'senao'.")
+            ramoSenao = isto.analisarBloco()
+            se ramoSenao == nulo:
+                retorna nulo
+        noSe: NoSintatico = NoSintatico("ComandoSe")
+        noSe.condicaoSe = condicao
+        noSe.ramoEntao = ramoEntao
+        noSe.ramoSenao = ramoSenao
+        retorna noSe
+
+    funcao analisarComandoEnquanto(): NoSintatico:
+        condicao: NoSintatico = isto.analisarExpressao()
+        se condicao == nulo:
+            retorna nulo
+        isto.consumir(isto.tipos.doisPontos, "Esperado ':' após condição de 'enquanto'.")
+        corpo: NoSintatico = isto.analisarBloco()
+        se corpo == nulo:
+            retorna nulo
+        noEnquanto: NoSintatico = NoSintatico("ComandoEnquanto")
+        noEnquanto.condicaoEnquanto = condicao
+        noEnquanto.corpoEnquanto = corpo
+        retorna noEnquanto
+
+    funcao analisarComandoRetornar(): NoSintatico:
+        valor: NoSintatico = nulo
+        se nao isto.terminou() e isto.simboloAtual().linha == isto.simboloAnterior().linha:
+            valor = isto.analisarExpressao()
+            se valor == nulo:
+                retorna nulo
+        noRetornar: NoSintatico = NoSintatico("ComandoRetornar")
+        noRetornar.valorRetornar = valor
+        retorna noRetornar
+
+    funcao analisarComando(): NoSintatico:
+        se isto.verificarSeSimboloAtualEIgualA(isto.tipos.SE):
+            retorna isto.analisarComandoSe()
+        se isto.verificarSeSimboloAtualEIgualA(isto.tipos.ENQUANTO):
+            retorna isto.analisarComandoEnquanto()
+        se isto.verificarSeSimboloAtualEIgualA(isto.tipos.RETORNA):
+            retorna isto.analisarComandoRetornar()
+        retorna isto.analisarComandoExpressao()
+
+    funcao analisarDeclaracaoFuncao(): NoSintatico:
+        nome: Simbolo = isto.consumir(isto.tipos.IDENTIFICADOR, "Esperado nome da função.")
+        isto.consumir(isto.tipos.parenteseEsquerdo, "Esperado '(' após nome da função.")
+        parametros: Simbolo[] = []
+        se nao isto.verificarTipoSimboloAtual(isto.tipos.parenteseDireito):
+            lerMaisParametros: lógico = verdadeiro
+            enquanto lerMaisParametros:
+                parametro: Simbolo = isto.consumir(isto.tipos.IDENTIFICADOR, "Esperado nome de parâmetro.")
+                parametros.adicionar(parametro)
+                lerMaisParametros = isto.verificarSeSimboloAtualEIgualA(isto.tipos.VIRGULA)
+        isto.consumir(isto.tipos.parenteseDireito, "Esperado ')' após parâmetros da função.")
+        isto.consumir(isto.tipos.doisPontos, "Esperado ':' antes do corpo da função.")
+        corpo: NoSintatico = isto.analisarBloco()
+        se corpo == nulo:
+            retorna nulo
+        noFuncao: NoSintatico = NoSintatico("DeclaracaoFuncao")
+        noFuncao.funcaoNome = nome
+        noFuncao.funcaoParametros = parametros
+        noFuncao.funcaoCorpo = corpo
+        retorna noFuncao
+
+    funcao analisarDeclaracao(): NoSintatico:
+        se isto.verificarSeSimboloAtualEIgualA(isto.tipos.FUNCAO):
+            retorna isto.analisarDeclaracaoFuncao()
+        se isto.verificarSeSimboloAtualEIgualA(isto.tipos.VARIAVEL):
+            retorna isto.analisarDeclaracaoVariavel()
+        retorna isto.analisarComando()
+
+    funcao analisar(simbolos: Simbolo[]): RetornoAvaliadorSintatico:
+        isto.simbolos = simbolos
+        isto.erros = []
+        isto.atual = 0
+        declaracoes: NoSintatico[] = []
+        continuarAnalisando: lógico = verdadeiro
+        enquanto continuarAnalisando e nao isto.terminou():
+            declaracao: NoSintatico = isto.analisarDeclaracao()
+            se declaracao == nulo:
+                continuarAnalisando = falso
+            senao:
+                declaracoes.adicionar(declaracao)
+        retorno: RetornoAvaliadorSintatico = RetornoAvaliadorSintatico()
+        retorno.declaracoes = declaracoes
+        para cada erro em isto.erros:
+            retorno.erros.adicionar(erro.paraTexto())
+        retorna retorno

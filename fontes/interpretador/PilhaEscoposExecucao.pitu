@@ -1,0 +1,73 @@
+importar EspacoMemoria de "./EspacoMemoria.pitu"
+
+classe PilhaEscoposExecucao:
+    pilha: EspacoMemoria[]
+    topo: inteiro
+
+    construtor():
+        isto.pilha = []
+        isto.topo = -1
+
+    funcao empilhar(escopoMemoria: EspacoMemoria):
+        isto.topo = isto.topo + 1
+        isto.pilha[isto.topo] = escopoMemoria
+
+    funcao eVazio():
+        retorna isto.topo < 0
+
+    funcao elementos():
+        retorna isto.topo + 1
+
+    funcao naPosicao(posicao: inteiro): EspacoMemoria:
+        retorna isto.pilha[posicao]
+
+    funcao topoDaPilha(): EspacoMemoria:
+        se isto.eVazio():
+            falhar("Pilha de escopos vazia.")
+        retorna isto.pilha[isto.topo]
+
+    funcao removerUltimo(): EspacoMemoria:
+        se isto.eVazio():
+            falhar("Pilha de escopos vazia.")
+        ultimo: EspacoMemoria = isto.pilha[isto.topo]
+        isto.pilha[isto.topo] = nulo
+        isto.topo = isto.topo - 1
+        retorna ultimo
+
+    funcao definirVariavel(nome: texto, valor):
+        wrapper: dicionario = {}
+        wrapper["valor"] = valor
+        wrapper["imutavel"] = falso
+        isto.topoDaPilha().valores[nome] = wrapper
+
+    funcao definirConstante(nome: texto, valor):
+        wrapper: dicionario = {}
+        wrapper["valor"] = valor
+        wrapper["imutavel"] = verdadeiro
+        isto.topoDaPilha().valores[nome] = wrapper
+
+    funcao atribuirVariavel(nome: texto, valor):
+        indice: inteiro = isto.topo
+        enquanto indice >= 0:
+            espaco: EspacoMemoria = isto.pilha[indice]
+            se espaco.valores[nome] != nulo:
+                wrapper: dicionario = espaco.valores[nome]
+                se wrapper["imutavel"]:
+                    falhar("Constante '" + nome + "' não pode receber novos valores.")
+                novoWrapper: dicionario = {}
+                novoWrapper["valor"] = valor
+                novoWrapper["imutavel"] = falso
+                espaco.valores[nome] = novoWrapper
+                retorna
+            indice = indice - 1
+        falhar("Variável não definida: '" + nome + "'.")
+
+    funcao obterValorVariavel(nome: texto):
+        indice: inteiro = isto.topo
+        enquanto indice >= 0:
+            espaco: EspacoMemoria = isto.pilha[indice]
+            se espaco.valores[nome] != nulo:
+                wrapper: dicionario = espaco.valores[nome]
+                retorna wrapper["valor"]
+            indice = indice - 1
+        falhar("Variável não definida: '" + nome + "'.")

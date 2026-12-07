@@ -1,0 +1,13 @@
+importar Lexador de "./lexador/Lexador.pitu"
+importar RetornoLexador de "./lexador/RetornoLexador.pitu"
+importar AvaliadorSintatico de "./avaliador-sintatico/AvaliadorSintatico.pitu"
+importar RetornoAvaliadorSintatico de "./avaliador-sintatico/RetornoAvaliadorSintatico.pitu"
+importar Interpretador de "./interpretador/Interpretador.pitu"
+
+funcao interpretarCodigo(codigoFonte: texto):
+    lexador: Lexador = Lexador()
+    retornoLexador: RetornoLexador = lexador.mapear(codigoFonte, 0)
+    avaliador: AvaliadorSintatico = AvaliadorSintatico()
+    retornoAvaliador: RetornoAvaliadorSintatico = avaliador.analisar(retornoLexador.simbolos)
+    interpretador: Interpretador = Interpretador()
+    retorna interpretador.interpretar(retornoAvaliador.declaracoes)

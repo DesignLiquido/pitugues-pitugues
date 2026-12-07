@@ -1,18 +1,16 @@
 classe TiposSimbolos:
     ADICAO: texto
     ARROBA: texto
-    BIT_AND: texto
-    BIT_OR: texto
-    BIT_XOR: texto
-    BIT_NOT: texto
+    bitAnd: texto
+    bitOr: texto
+    bitXor: texto
+    bitNot: texto
     BOTE: texto
     CADA: texto
     CASO: texto
-    CHAVE_DIREITA: texto
-    CHAVE_ESQUERDA: texto
     CLASSE: texto
-    COLCHETE_DIREITO: texto
-    COLCHETE_ESQUERDO: texto
+    colcheteDireito: texto
+    colcheteEsquerdo: texto
     COMENTARIO: texto
     COMO: texto
     CONSTRUTOR: texto
@@ -22,10 +20,10 @@ classe TiposSimbolos:
     DIFERENTE: texto
     DECREMENTAR: texto
     DIVISAO: texto
-    DIVISAO_IGUAL: texto
-    DIVISAO_INTEIRA: texto
-    DIVISAO_INTEIRA_IGUAL: texto
-    DOIS_PONTOS: texto
+    divisaoIgual: texto
+    divisaoInteira: texto
+    divisaoInteiraIgual: texto
+    doisPontos: texto
     E: texto
     EM: texto
     ENQUANTO: texto
@@ -34,10 +32,10 @@ classe TiposSimbolos:
     ESCOLHA: texto
     ESCREVA: texto
     EXPONENCIACAO: texto
-    EXPRESSAO_REGULAR: texto
+    expressaoRegular: texto
     FALHAR: texto
     IGUAL: texto
-    IGUAL_IGUAL: texto
+    igualIgual: texto
     IMPRIMA: texto
     INCREMENTAR: texto
     INTERROGACAO: texto
@@ -52,18 +50,18 @@ classe TiposSimbolos:
     ISTO: texto
     LEIA: texto
     MAIOR: texto
-    MAIOR_IGUAL: texto
-    MAIOR_MAIOR: texto
-    MAIS_IGUAL: texto
+    maiorIgual: texto
+    maiorMaior: texto
+    maisIgual: texto
     MORSA: texto
     MENOR: texto
-    MENOS_IGUAL: texto
-    MENOR_IGUAL: texto
-    MENOR_MENOR: texto
+    menosIgual: texto
+    menorIgual: texto
+    menorMenor: texto
     MODULO: texto
-    MODULO_IGUAL: texto
+    moduloIgual: texto
     MULTIPLICACAO: texto
-    MULTIPLICACAO_IGUAL: texto
+    multiplicacaoIgual: texto
     NADA: texto
     NAO: texto
     NEGACAO: texto
@@ -72,15 +70,15 @@ classe TiposSimbolos:
     OU: texto
     PADRAO: texto
     PARA: texto
-    PARENTESE_DIREITO: texto
-    PARENTESE_ESQUERDO: texto
+    parenteseDireito: texto
+    parenteseEsquerdo: texto
     PEGUE: texto
     PONTO: texto
-    PONTO_E_VIRGULA: texto
+    pontoEVirgula: texto
     QUEBRAR: texto
     RETORNA: texto
     RETICENCIAS: texto
-    SETA_ESQUERDA: texto
+    setaEsquerda: texto
     SUBTRACAO: texto
     SE: texto
     SENAO: texto
@@ -91,7 +89,7 @@ classe TiposSimbolos:
     TENDO: texto
     TENTE: texto
     TEXTO: texto
-    TEXTO_MULTILINHAS: texto
+    textoMultilinhas: texto
     TIPO: texto
     VARIAVEL: texto
     VERDADEIRO: texto
@@ -100,18 +98,16 @@ classe TiposSimbolos:
     construtor():
         isto.ADICAO = "ADICAO"
         isto.ARROBA = "ARROBA"
-        isto.BIT_AND = "BIT_AND"
-        isto.BIT_OR = "BIT_OR"
-        isto.BIT_XOR = "BIT_XOR"
-        isto.BIT_NOT = "BIT_NOT"
+        isto.bitAnd = "BIT_AND"
+        isto.bitOr = "BIT_OR"
+        isto.bitXor = "BIT_XOR"
+        isto.bitNot = "BIT_NOT"
         isto.BOTE = "BOTE"
         isto.CADA = "CADA"
         isto.CASO = "CASO"
-        isto.CHAVE_DIREITA = "CHAVE_DIREITA"
-        isto.CHAVE_ESQUERDA = "CHAVE_ESQUERDA"
         isto.CLASSE = "CLASSE"
-        isto.COLCHETE_DIREITO = "COLCHETE_DIREITO"
-        isto.COLCHETE_ESQUERDO = "COLCHETE_ESQUERDO"
+        isto.colcheteDireito = "COLCHETE_DIREITO"
+        isto.colcheteEsquerdo = "COLCHETE_ESQUERDO"
         isto.COMENTARIO = "COMENTARIO"
         isto.COMO = "COMO"
         isto.CONSTRUTOR = "CONSTRUTOR"
@@ -121,10 +117,10 @@ classe TiposSimbolos:
         isto.DIFERENTE = "DIFERENTE"
         isto.DECREMENTAR = "DECREMENTAR"
         isto.DIVISAO = "DIVISAO"
-        isto.DIVISAO_IGUAL = "DIVISAO_IGUAL"
-        isto.DIVISAO_INTEIRA = "DIVISAO_INTEIRA"
-        isto.DIVISAO_INTEIRA_IGUAL = "DIVISAO_INTEIRA_IGUAL"
-        isto.DOIS_PONTOS = "DOIS_PONTOS"
+        isto.divisaoIgual = "DIVISAO_IGUAL"
+        isto.divisaoInteira = "DIVISAO_INTEIRA"
+        isto.divisaoInteiraIgual = "DIVISAO_INTEIRA_IGUAL"
+        isto.doisPontos = "DOIS_PONTOS"
         isto.E = "E"
         isto.EM = "EM"
         isto.ENQUANTO = "ENQUANTO"
@@ -133,10 +129,10 @@ classe TiposSimbolos:
         isto.ESCOLHA = "ESCOLHA"
         isto.ESCREVA = "ESCREVA"
         isto.EXPONENCIACAO = "EXPONENCIACAO"
-        isto.EXPRESSAO_REGULAR = "EXPRESSAO_REGULAR"
+        isto.expressaoRegular = "EXPRESSAO_REGULAR"
         isto.FALHAR = "FALHAR"
         isto.IGUAL = "IGUAL"
-        isto.IGUAL_IGUAL = "IGUAL_IGUAL"
+        isto.igualIgual = "IGUAL_IGUAL"
         isto.IMPRIMA = "IMPRIMA"
         isto.INCREMENTAR = "INCREMENTAR"
         isto.INTERROGACAO = "INTERROGACAO"
@@ -151,18 +147,18 @@ classe TiposSimbolos:
         isto.ISTO = "ISTO"
         isto.LEIA = "LEIA"
         isto.MAIOR = "MAIOR"
-        isto.MAIOR_IGUAL = "MAIOR_IGUAL"
-        isto.MAIOR_MAIOR = "MAIOR_MAIOR"
-        isto.MAIS_IGUAL = "MAIS_IGUAL"
+        isto.maiorIgual = "MAIOR_IGUAL"
+        isto.maiorMaior = "MAIOR_MAIOR"
+        isto.maisIgual = "MAIS_IGUAL"
         isto.MORSA = "MORSA"
         isto.MENOR = "MENOR"
-        isto.MENOS_IGUAL = "MENOS_IGUAL"
-        isto.MENOR_IGUAL = "MENOR_IGUAL"
-        isto.MENOR_MENOR = "MENOR_MENOR"
+        isto.menosIgual = "MENOS_IGUAL"
+        isto.menorIgual = "MENOR_IGUAL"
+        isto.menorMenor = "MENOR_MENOR"
         isto.MODULO = "MODULO"
-        isto.MODULO_IGUAL = "MODULO_IGUAL"
+        isto.moduloIgual = "MODULO_IGUAL"
         isto.MULTIPLICACAO = "MULTIPLICACAO"
-        isto.MULTIPLICACAO_IGUAL = "MULTIPLICACAO_IGUAL"
+        isto.multiplicacaoIgual = "MULTIPLICACAO_IGUAL"
         isto.NADA = "NADA"
         isto.NAO = "NAO"
         isto.NEGACAO = "NEGACAO"
@@ -171,15 +167,14 @@ classe TiposSimbolos:
         isto.OU = "OU"
         isto.PADRAO = "PADRAO"
         isto.PARA = "PARA"
-        isto.PARENTESE_DIREITO = "PARENTESE_DIREITO"
-        isto.PARENTESE_ESQUERDO = "PARENTESE_ESQUERDO"
+        isto.parenteseDireito = "PARENTESE_DIREITO"
+        isto.parenteseEsquerdo = "PARENTESE_ESQUERDO"
         isto.PEGUE = "PEGUE"
         isto.PONTO = "PONTO"
-        isto.PONTO_E_VIRGULA = "PONTO_E_VIRGULA"
         isto.QUEBRAR = "QUEBRAR"
         isto.RETORNA = "RETORNA"
         isto.RETICENCIAS = "RETICENCIAS"
-        isto.SETA_ESQUERDA = "SETA_ESQUERDA"
+        isto.setaEsquerda = "SETA_ESQUERDA"
         isto.SUBTRACAO = "SUBTRACAO"
         isto.SE = "SE"
         isto.SENAO = "SENAO"
@@ -190,7 +185,7 @@ classe TiposSimbolos:
         isto.TENDO = "TENDO"
         isto.TENTE = "TENTE"
         isto.TEXTO = "TEXTO"
-        isto.TEXTO_MULTILINHAS = "TEXTO_MULTILINHAS"
+        isto.textoMultilinhas = "TEXTO_MULTILINHAS"
         isto.TIPO = "TIPO"
         isto.VARIAVEL = "VARIAVEL"
         isto.VERDADEIRO = "VERDADEIRO"

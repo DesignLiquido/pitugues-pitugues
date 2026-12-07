@@ -1,0 +1,21 @@
+classe NoSintatico:
+    tipo: texto
+    noh: texto
+    tipoLiteral: texto
+    literalLogico: logico
+    literalNumero: numero
+    literalTexto: texto
+    simbolo: qualquer
+    simboloOperador: qualquer
+    esquerda: qualquer
+    direita: qualquer
+    operando: qualquer
+    expressao: qualquer
+    entidadeChamada: qualquer
+    argumentos: qualquer[]
+    alvoAtribuicao: qualquer
+    valorAtribuicao: qualquer
+
+    construtor(tipo: texto):
+        isto.tipo = tipo
+        isto.noh = tipo

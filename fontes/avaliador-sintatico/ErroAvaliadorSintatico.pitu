@@ -1,0 +1,12 @@
+importar Simbolo de "../lexador/Simbolo.pitu"
+
+classe ErroAvaliadorSintatico:
+    simbolo: Simbolo
+    mensagem: texto
+
+    construtor(simbolo: Simbolo, mensagem: texto):
+        isto.simbolo = simbolo
+        isto.mensagem = mensagem
+
+    funcao paraTexto(): texto:
+        retorna "<erro-avaliador-sintatico mensagem=${isto.mensagem} />"
